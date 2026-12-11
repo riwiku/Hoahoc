@@ -159,13 +159,11 @@
 
     /* Header điều hướng luôn hiện khi cuộn, siêu gọn */
     #main-app-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      isolation: isolate;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  isolation: isolate;
+}
     #main-app-header .main-header-inner {
       padding-top: 0.2rem !important;
       padding-bottom: 0.2rem !important;
@@ -174,11 +172,39 @@
       transform: scale(0.75);
       transform-origin: top right;
     }
+
+    /* Tối ưu riêng cho nền tảng điện thoại (màn hình <= 640px) */
     @media (max-width: 640px) {
-      #main-app-header .main-header-inner { padding-left: 0.45rem; padding-right: 0.45rem; }
-      #main-app-header h1 { font-size: 0.7rem; }
-      #main-app-header p { font-size: 0.55rem; }
-      #main-app-header nav button { padding: 0.2rem 0.4rem; font-size: 0.65rem; }
+      /* Đẩy nhẹ vùng nội dung thanh nhạc sang trái để nhường chỗ cho nút 🎨 ở góc phải trên điện thoại */
+      #music-player-bar > div.max-w-7xl {
+        padding-right: 1.75rem !important;
+      }
+      #music-player-bar .box-style-trigger {
+        transform: scale(0.8);
+        transform-origin: top right;
+        top: 2px !important;
+        right: 2px !important;
+      }
+
+      /* Tối ưu Header siêu gọn & hợp lý trên Mobile */
+      #main-app-header {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      #main-app-header > .box-style-trigger {
+        display: none !important; /* Ẩn nút cọ vẽ nổi gây chật góc, chuyển vào menu Công cụ */
+      }
+      #main-app-header .main-header-inner {
+        padding: 0.35rem 0.5rem !important;
+        gap: 0.35rem !important;
+      }
+      #main-app-header h1 {
+        font-size: 0.78rem !important;
+        line-height: 1.2 !important;
+      }
+      #main-app-header p {
+        display: none !important; /* Ẩn dòng mô tả phụ trên điện thoại */
+      }
     }
 
     /* Modal cài đặt: tiêu đề và nút đóng luôn nằm trên vùng cuộn */
@@ -237,66 +263,106 @@ body.exam-room-active #exam-room-topbar {
     </div>
   </div>
 
-  <!-- HEADER ĐẦY ĐỦ CÔNG CỤ (Đã bỏ sticky top-0 để tự ẩn khi lướt xuống trên điện thoại) -->
+  <!-- HEADER TỐI ƯU RESPONSIVE (Gọn 2 hàng trên Mobile, giữ nguyên đầy đủ trên Desktop) -->
   <header id="main-app-header" data-box-id="main-app-header" data-box-name="Thanh tiêu đề chính (Header)" class="custom-box custom-box-wrapper border-b sticky top-0 z-50 shadow-xs">
     <div class="box-overlay-layer"></div>
     <button type="button" onclick="openBoxCustomizer('main-app-header')" title="Tùy chỉnh khung này" class="box-style-trigger w-6 h-6 rounded-md bg-white/85 hover:bg-white border border-slate-300 shadow-xs flex items-center justify-center text-[11px]">🎨</button>
-    <div class="main-header-inner max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-7 py-1 flex flex-wrap items-center justify-between gap-1.5">
-      <!-- Logo & Tiêu đề -->
-      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-[11px] sm:text-xs shadow-xs shrink-0">
-          H12
+
+    <div class="main-header-inner max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-7 py-1.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+      
+      <!-- HÀNG 1 (Mobile) / BÊN TRÁI (Desktop): Logo + Tiêu đề + Nút hành động nhanh Mobile -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-xs shadow-xs shrink-0">
+            H12
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xs sm:text-base font-bold leading-tight truncate">
+              ÔN TẬP HÓA HỌC 12 – CUỐI KÌ 1
+            </h1>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+              THPT Trần Văn Ơn • Bộ đề 1201 – 1210 • Full Miễn Phí
+            </p>
+          </div>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-xs sm:text-base font-bold leading-tight truncate">
-            ÔN TẬP HÓA HỌC 12 – CUỐI KÌ 1
-          </h1>
-          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
-            THPT Trần Văn Ơn • Bộ đề 1201 – 1210 • Full Miễn Phí
-          </p>
+
+        <!-- Cụm nút gọn chỉ hiện trên Mobile (< 640px) -->
+        <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+          <button onclick="openPreExamModal()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-[11px] shadow-xs flex items-center gap-1">
+            <span>🎯</span>
+            <span>Thi thử</span>
+          </button>
+          <button type="button" onclick="toggleMobileToolsMenu()" id="btn-mobile-tools" class="px-2.5 py-1 rounded-lg bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-[11px] flex items-center gap-1">
+            <span>☰</span>
+            <span>Công cụ</span>
+          </button>
         </div>
       </div>
 
-      <!-- Nhóm công cụ + Điều hướng Tab (tự xuống hàng trên màn hình nhỏ) -->
-      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 flex-1">
-        <!-- Nhóm nút chức năng -->
-        <div class="flex flex-wrap items-center gap-1">
+      <!-- HÀNG 2 (Mobile) / BÊN PHẢI (Desktop): Nhóm nút Desktop + Thanh chuyển Tab -->
+      <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto">
+        
+        <!-- Nhóm nút chức năng đầy đủ (Chỉ hiện trên Desktop >= 640px, giữ nguyên 100%) -->
+        <div class="hidden sm:flex flex-wrap items-center gap-1">
           <button onclick="openPreExamModal()" title="Trộn đề & Thi thử độc lập" class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-[11px] shadow-xs flex items-center gap-1">
             <span>🎯</span>
             <span class="hidden xl:inline">Thi thử</span>
           </button>
-          <button onclick="openProgressModal()" title="Bảng tiến trình & Sao lưu" class="px-1.5 py-1 sm:px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1">
+          <button onclick="openProgressModal()" title="Bảng tiến trình & Sao lưu" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1">
             <span>📊</span>
             <span class="hidden xl:inline">Tiến trình</span>
           </button>
-          <button onclick="openEncourageModal()" id="btn-voice-header" title="Cài đặt âm thanh khích lệ" class="px-1.5 py-1 sm:px-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[11px] font-bold flex items-center gap-1">
+          <button onclick="openEncourageModal()" id="btn-voice-header" title="Cài đặt âm thanh khích lệ" class="px-2 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[11px] font-bold flex items-center gap-1">
             <span>🎙️</span>
             <span class="hidden xl:inline" id="lbl-voice-header">Khích lệ: BẬT</span>
           </button>
-          <button onclick="openDevNotesModal()" title="Nhật ký cập nhật" class="px-1.5 py-1 sm:px-2 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold flex items-center gap-1">
+          <button onclick="openDevNotesModal()" title="Nhật ký cập nhật" class="px-2 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold flex items-center gap-1">
             <span>🗒️</span>
             <span class="hidden xl:inline">Nhật ký</span>
           </button>
-          <button onclick="openSettingsModal()" title="Tùy chỉnh giao diện" class="px-1.5 py-1 sm:px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1">
+          <button onclick="openSettingsModal()" title="Tùy chỉnh giao diện" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1">
             <span>🎨</span>
             <span class="hidden xl:inline">Giao diện</span>
           </button>
-          <button onclick="openDonateModal()" title="Ủng hộ tác giả" class="px-1.5 py-1 sm:px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold flex items-center gap-1">
+          <button onclick="openDonateModal()" title="Ủng hộ tác giả" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold flex items-center gap-1">
             <span>❤️</span>
             <span class="hidden xl:inline">Ủng hộ</span>
           </button>
         </div>
 
-        <!-- Điều hướng Tab chính (đặt bên phải nhóm nút chức năng) -->
-        <nav class="flex flex-wrap bg-slate-100 p-0.5 rounded-lg gap-0.5">
-          <button id="btn-tab-theory" onclick="switchTab('theory')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold transition-all tab-active flex items-center justify-center gap-1">
-            📚 Lý Thuyết (5 Chuyên đề)
+        <!-- Điều hướng Tab chính (Trên Mobile chia đều 2 cột 50/50 cực dễ bấm) -->
+        <nav class="grid grid-cols-2 sm:flex w-full sm:w-auto bg-slate-100 p-0.5 rounded-lg gap-1 sm:gap-0.5">
+          <button id="btn-tab-theory" onclick="switchTab('theory')" class="py-1.5 px-2 sm:py-1 sm:px-2.5 rounded-md text-[11px] font-bold transition-all tab-active flex items-center justify-center gap-1 truncate">
+            📚 Lý Thuyết <span class="hidden xs:inline sm:inline">(5 CĐ)</span>
           </button>
-          <button id="btn-tab-exam" onclick="switchTab('exam')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1">
-            📝 Luyện Đề (1201 – 1210)
+          <button id="btn-tab-exam" onclick="switchTab('exam')" class="py-1.5 px-2 sm:py-1 sm:px-2.5 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1 truncate">
+            📝 Luyện Đề <span class="hidden xs:inline sm:inline">(1201–1210)</span>
           </button>
         </nav>
       </div>
+
+      <!-- MENU CÔNG CỤ THẢ XUỐNG DÀNH RIÊNG CHO MOBILE -->
+      <div id="mobile-tools-dropdown" class="hidden sm:hidden pt-1.5 border-t border-slate-200/80 grid grid-cols-3 gap-1.5">
+        <button onclick="openProgressModal(); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>📊</span><span>Tiến trình</span>
+        </button>
+        <button onclick="openEncourageModal(); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>🎙️</span><span>Khích lệ</span>
+        </button>
+        <button onclick="openSettingsModal(); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>🎨</span><span>Giao diện</span>
+        </button>
+        <button onclick="openDevNotesModal(); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>🗒️</span><span>Nhật ký</span>
+        </button>
+        <button onclick="openDonateModal(); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>❤️</span><span>Ủng hộ</span>
+        </button>
+        <button onclick="openBoxCustomizer('main-app-header'); closeMobileToolsMenu();" class="py-1.5 px-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold flex items-center justify-center gap-1">
+          <span>🖌️</span><span>Nền Header</span>
+        </button>
+      </div>
+
     </div>
   </header>
 
@@ -976,6 +1042,36 @@ body.exam-room-active #exam-room-topbar {
     </div>
 
 <script>
+
+  function toggleMobileToolsMenu() {
+  const menu = document.getElementById('mobile-tools-dropdown');
+  const btn = document.getElementById('btn-mobile-tools');
+  if (!menu) return;
+  const isHidden = menu.classList.toggle('hidden');
+  if (btn) {
+    btn.classList.toggle('bg-blue-600', !isHidden);
+    btn.classList.toggle('text-white', !isHidden);
+  }
+}
+
+function closeMobileToolsMenu() {
+  const menu = document.getElementById('mobile-tools-dropdown');
+  const btn = document.getElementById('btn-mobile-tools');
+  if (menu && !menu.classList.contains('hidden')) {
+    menu.classList.add('hidden');
+    if (btn) {
+      btn.classList.remove('bg-blue-600', 'text-white');
+    }
+  }
+}
+
+// Tự động đóng menu công cụ mobile khi bấm ra ngoài header
+document.addEventListener('click', (e) => {
+  const header = document.getElementById('main-app-header');
+  if (header && !header.contains(e.target)) {
+    closeMobileToolsMenu();
+  }
+});
 
 // ============================================================================
 // 1. HELPER: CHEMICAL FORMULA FORMATTER & SVG DIAGRAMS
