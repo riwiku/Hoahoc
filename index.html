@@ -17,7 +17,7 @@
       --bg-image: none;
       --bg-size: cover;
       --bg-blur: 0px;
-      --bg-overlay: rgba(248, 250, 252, 0.75);
+      --bg-overlay: rgba(248, 250, 252, 0.18);
       --font-family: 'Inter', sans-serif;
       --font-scale: 1;
     }
@@ -40,8 +40,20 @@
       background-size: var(--bg-size);
       background-position: center;
       background-repeat: no-repeat;
-      filter: blur(var(--bg-blur));
+      filter: blur(var(--bg-blur)) saturate(1.28) contrast(1.06);
       transform: scale(1.03);
+    }
+    #custom-bg-video {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      filter: blur(var(--bg-blur)) saturate(1.28) contrast(1.06);
+      transform: scale(1.03);
+      pointer-events: none;
     }
     #custom-bg-overlay {
       position: fixed;
@@ -144,6 +156,46 @@
       box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
     
+
+    /* Header điều hướng luôn hiện khi cuộn, siêu gọn */
+    #main-app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      isolation: isolate;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #main-app-header .main-header-inner {
+      padding-top: 0.2rem !important;
+      padding-bottom: 0.2rem !important;
+    }
+    #main-app-header .box-style-trigger {
+      transform: scale(0.75);
+      transform-origin: top right;
+    }
+    @media (max-width: 640px) {
+      #main-app-header .main-header-inner { padding-left: 0.45rem; padding-right: 0.45rem; }
+      #main-app-header h1 { font-size: 0.7rem; }
+      #main-app-header p { font-size: 0.55rem; }
+      #main-app-header nav button { padding: 0.2rem 0.4rem; font-size: 0.65rem; }
+    }
+
+    /* Modal cài đặt: tiêu đề và nút đóng luôn nằm trên vùng cuộn */
+    #settings-modal .settings-modal-panel {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-gutter: stable;
+    }
+    #settings-modal .settings-modal-heading {
+      position: sticky;
+      top: -1.25rem;
+      z-index: 20;
+      margin-top: -0.25rem;
+      padding-top: 0.5rem;
+      flex: 0 0 auto;
+    }
+
     /* Phòng thi thử độc lập (Standalone Exam Room) */
 body.exam-room-active header,
 body.exam-room-active #section-theory,
@@ -159,6 +211,7 @@ body.exam-room-active #exam-room-topbar {
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="custom-bg-layer"></div>
+  <video id="custom-bg-video" autoplay muted loop playsinline></video>
   <div id="custom-bg-overlay"></div>
 
     <!-- TOPBAR PHÒNG THI ĐỘC LẬP (Ẩn mặc định, tự hiện khi vào Trộn đề & Thi thử) -->
@@ -185,67 +238,64 @@ body.exam-room-active #exam-room-topbar {
   </div>
 
   <!-- HEADER ĐẦY ĐỦ CÔNG CỤ (Đã bỏ sticky top-0 để tự ẩn khi lướt xuống trên điện thoại) -->
-  <header id="main-app-header" data-box-id="main-app-header" data-box-name="Thanh tiêu đề chính (Header)" class="custom-box custom-box-wrapper border-b relative z-30 shadow-xs">
+  <header id="main-app-header" data-box-id="main-app-header" data-box-name="Thanh tiêu đề chính (Header)" class="custom-box custom-box-wrapper border-b sticky top-0 z-50 shadow-xs">
     <div class="box-overlay-layer"></div>
-    <button type="button" onclick="openBoxCustomizer('main-app-header')" title="Tùy chỉnh khung này" class="box-style-trigger w-7 h-7 rounded-lg bg-white/85 hover:bg-white border border-slate-300 shadow-xs flex items-center justify-center text-xs">🎨</button>
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col gap-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
-            H12
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-lg font-bold leading-tight truncate">
-              ÔN TẬP HÓA HỌC 12 – CUỐI KÌ 1
-            </h1>
-            <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
-              THPT Trần Văn Ơn • Bộ đề 1201 – 1210 • Full Miễn Phí
-            </p>
-          </div>
+    <button type="button" onclick="openBoxCustomizer('main-app-header')" title="Tùy chỉnh khung này" class="box-style-trigger w-6 h-6 rounded-md bg-white/85 hover:bg-white border border-slate-300 shadow-xs flex items-center justify-center text-[11px]">🎨</button>
+    <div class="main-header-inner max-w-7xl mx-auto px-2.5 sm:px-5 lg:px-7 py-1 flex flex-wrap items-center justify-between gap-1.5">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-md bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-[11px] sm:text-xs shadow-xs shrink-0">
+          H12
         </div>
-
-        <!-- Thanh công cụ đầy đủ nút -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <button onclick="openPreExamModal()" title="Trộn đề & Thi thử độc lập" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-xs flex items-center gap-1">
-            <span>🎯</span>
-            <span class="hidden lg:inline">Thi thử</span>
-          </button>
-          <button onclick="openProgressModal()" title="Bảng tiến trình & Sao lưu" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1">
-            <span>📊</span>
-            <span class="hidden lg:inline">Tiến trình</span>
-          </button>
-          <button onclick="openEncourageModal()" id="btn-voice-header" title="Cài đặt giọng nói khích lệ" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold flex items-center gap-1">
-            <span>🎙️</span>
-            <span class="hidden lg:inline" id="lbl-voice-header">Khích lệ: BẬT</span>
-          </button>
-          <button onclick="openDevNotesModal()" title="Nhật ký cập nhật" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold flex items-center gap-1">
-            <span>🗒️</span>
-            <span class="hidden lg:inline">Nhật ký</span>
-          </button>
-          <button onclick="openSettingsModal()" title="Tùy chỉnh giao diện" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1">
-            <span>🎨</span>
-            <span class="hidden lg:inline">Giao diện</span>
-          </button>
-          <button onclick="openDonateModal()" title="Ủng hộ tác giả" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1">
-            <span>❤️</span>
-            <span class="hidden lg:inline">Ủng hộ</span>
-          </button>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-base font-bold leading-tight truncate">
+            ÔN TẬP HÓA HỌC 12 – CUỐI KÌ 1
+          </h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+            THPT Trần Văn Ơn • Bộ đề 1201 – 1210 • Full Miễn Phí
+          </p>
         </div>
       </div>
 
-      <!-- Hàng 2: Điều hướng Tab chính -->
-      <div class="flex items-center gap-2">
-        <nav class="flex bg-slate-100 p-1 rounded-xl flex-1 sm:flex-none">
-          <button id="btn-tab-theory" onclick="switchTab('theory')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-active flex items-center justify-center gap-1.5">
+      <!-- Nhóm công cụ + Điều hướng Tab (tự xuống hàng trên màn hình nhỏ) -->
+      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 flex-1">
+        <!-- Nhóm nút chức năng -->
+        <div class="flex flex-wrap items-center gap-1">
+          <button onclick="openPreExamModal()" title="Trộn đề & Thi thử độc lập" class="px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-[11px] shadow-xs flex items-center gap-1">
+            <span>🎯</span>
+            <span class="hidden xl:inline">Thi thử</span>
+          </button>
+          <button onclick="openProgressModal()" title="Bảng tiến trình & Sao lưu" class="px-1.5 py-1 sm:px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold flex items-center gap-1">
+            <span>📊</span>
+            <span class="hidden xl:inline">Tiến trình</span>
+          </button>
+          <button onclick="openEncourageModal()" id="btn-voice-header" title="Cài đặt âm thanh khích lệ" class="px-1.5 py-1 sm:px-2 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[11px] font-bold flex items-center gap-1">
+            <span>🎙️</span>
+            <span class="hidden xl:inline" id="lbl-voice-header">Khích lệ: BẬT</span>
+          </button>
+          <button onclick="openDevNotesModal()" title="Nhật ký cập nhật" class="px-1.5 py-1 sm:px-2 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-bold flex items-center gap-1">
+            <span>🗒️</span>
+            <span class="hidden xl:inline">Nhật ký</span>
+          </button>
+          <button onclick="openSettingsModal()" title="Tùy chỉnh giao diện" class="px-1.5 py-1 sm:px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1">
+            <span>🎨</span>
+            <span class="hidden xl:inline">Giao diện</span>
+          </button>
+          <button onclick="openDonateModal()" title="Ủng hộ tác giả" class="px-1.5 py-1 sm:px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-bold flex items-center gap-1">
+            <span>❤️</span>
+            <span class="hidden xl:inline">Ủng hộ</span>
+          </button>
+        </div>
+
+        <!-- Điều hướng Tab chính (đặt bên phải nhóm nút chức năng) -->
+        <nav class="flex flex-wrap bg-slate-100 p-0.5 rounded-lg gap-0.5">
+          <button id="btn-tab-theory" onclick="switchTab('theory')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold transition-all tab-active flex items-center justify-center gap-1">
             📚 Lý Thuyết (5 Chuyên đề)
           </button>
-          <button id="btn-tab-exam" onclick="switchTab('exam')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
+          <button id="btn-tab-exam" onclick="switchTab('exam')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1">
             📝 Luyện Đề (1201 – 1210)
           </button>
         </nav>
-        <button onclick="openPreExamModal()" class="sm:hidden px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold shrink-0">
-          🎲 Trộn đề
-        </button>
       </div>
     </div>
   </header>
@@ -489,10 +539,10 @@ body.exam-room-active #exam-room-topbar {
 
 
   
-  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-bold text-slate-900">🎨 Tùy Chỉnh Giao Diện Học Tập</h3>
+  <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-center justify-center p-2 sm:p-4">
+    <div class="settings-modal-panel bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="settings-modal-heading sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-slate-100 bg-white pb-3 pt-1 shrink-0">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">🎨 Tùy chỉnh Giao diện, Tỷ lệ Ảnh & Độ Trong Suốt</h3>
         <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
 
@@ -507,14 +557,15 @@ body.exam-room-active #exam-room-topbar {
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Hình nền tùy chỉnh (URL hoặc tải ảnh từ máy)</label>
+          <label class="block font-bold text-slate-700 mb-1">Hình nền (ảnh tĩnh, GIF/WebP động hoặc video MP4/WebM)</label>
           <div class="flex gap-2">
-            <input type="text" id="cfg-bg-url" placeholder="Dán link ảnh nền..." onchange="updateUIConfig()" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+            <input type="text" id="cfg-bg-url" placeholder="Dán URL ảnh/GIF/video..." onchange="updateUIConfig()" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
             <label class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs cursor-pointer shrink-0">
-              Chọn ảnh
-              <input type="file" accept="image/*" onchange="uploadCustomBg(event)" class="hidden" />
+              Chọn tệp
+              <input type="file" accept="image/*,.gif,.webp,.apng,video/mp4,video/webm,video/ogg,.mp4,.webm,.ogv" onchange="uploadCustomBg(event)" class="hidden" />
             </label>
           </div>
+          <p class="text-[11px] text-slate-500 mt-1">GIF/WebP động giữ nguyên chuyển động. Video sẽ tự phát lặp, tắt tiếng để làm nền.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -603,7 +654,7 @@ body.exam-room-active #exam-room-topbar {
       <input type="range" id="box-inner-opacity" min="0" max="100" value="85" oninput="previewCurrentBoxStyle()" class="w-full accent-blue-600">
     </div>
 
-    <div class="grid grid-cols-3 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <div>
         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Làm mờ kính:</label>
         <select id="box-backdrop-blur" onchange="previewCurrentBoxStyle()" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
@@ -616,6 +667,10 @@ body.exam-room-active #exam-room-topbar {
       <div>
         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Màu chữ khung:</label>
         <input type="color" id="box-text-color" value="#0f172a" oninput="previewCurrentBoxStyle()" class="w-full h-8 rounded cursor-pointer border border-slate-300">
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Màu viền khung:</label>
+        <input type="color" id="box-border-color-picker" value="#94a3b8" oninput="previewCurrentBoxStyle()" class="w-full h-8 rounded cursor-pointer border border-slate-300">
       </div>
       <div>
         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bo góc (px):</label>
@@ -787,40 +842,77 @@ body.exam-room-active #exam-room-topbar {
   </div>
 </div>
 
-<!-- MODAL 6: CÀI ĐẶT GIỌNG NÓI KHÍCH LỆ -->
+<!-- MODAL 6: CÀI ĐẶT ÂM THANH KHÍCH LỆ -->
 <div id="encourage-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs sm:text-sm">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 text-xs sm:text-sm max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <h3 class="text-base sm:text-lg font-bold text-slate-900">🎙️ Cài Đặt Giọng Nói Khích Lệ</h3>
+      <div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">🎙️ Cài Đặt Âm Thanh Khích Lệ</h3>
+        <p class="text-[11px] text-slate-500 mt-1">Phát ngẫu nhiên âm thanh do bạn tải lên khi hoàn thành đủ số câu hỏi.</p>
+      </div>
       <button onclick="closeEncourageModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 font-bold">✕</button>
     </div>
     <div class="space-y-3">
       <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-        <span class="font-bold text-slate-800">Bật giọng đọc khen thưởng tự động</span>
+        <span class="font-bold text-slate-800">Bật âm thanh khích lệ tự động</span>
         <input type="checkbox" id="chk-encourage-enabled" checked onchange="syncEncourageSettings()" class="w-4 h-4 accent-pink-600">
       </label>
+
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Phát giọng khen sau mỗi bao nhiêu câu đúng?</label>
-        <select id="cfg-encourage-step" onchange="syncEncourageSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-          <option value="1">Mỗi 1 câu đúng</option>
-          <option value="3" selected>Mỗi 3 câu đúng liên tiếp</option>
-          <option value="5">Mỗi 5 câu đúng</option>
+        <label for="cfg-encourage-step" class="block font-bold text-slate-700 mb-1">Phát âm thanh sau mỗi bao nhiêu câu đã hoàn thành?</label>
+        <input type="number" id="cfg-encourage-step" min="1" max="500" value="3" onchange="syncEncourageSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+        <p class="text-[11px] text-slate-500 mt-1">Ví dụ: nhập 5 để phát một âm thanh sau mỗi 5 câu được trả lời.</p>
+      </div>
+
+      <div class="p-3 rounded-xl border border-pink-200 bg-pink-50/60 space-y-3">
+        <div class="font-bold text-slate-800">🎚️ Cách phân loại âm thanh</div>
+        <select id="cfg-encourage-mode" onchange="syncEncourageSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+          <option value="general">Cơ bản — phát ngẫu nhiên bất kể đúng hay sai</option>
+          <option value="split">Phân loại — dùng thư viện riêng cho đúng và sai</option>
         </select>
+        <p class="text-[11px] text-slate-600">Chế độ cơ bản giữ nguyên cách hoạt động hiện tại. Khi chọn phân loại, âm thanh được chọn theo kết quả của câu hỏi vừa hoàn thành đủ mốc đếm.</p>
+        <div id="encourage-general-library" class="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
+          <div class="font-bold text-slate-800">📁 Thư viện chung (đúng hoặc sai đều dùng)</div>
+          <label class="block w-full text-center px-3 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold cursor-pointer">
+            ＋ Thêm file âm thanh chung
+            <input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm" multiple onchange="addEncouragementAudioFiles(event, 'general')" class="hidden">
+          </label>
+          <div id="encourage-audio-list-general" class="space-y-2"><p class="text-slate-500 text-center py-2">Chưa có file âm thanh nào.</p></div>
+        </div>
+        <div id="encourage-split-libraries" class="hidden space-y-3">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2">
+            <div class="font-bold text-emerald-800">✓ Thư viện khi trả lời đúng</div>
+            <label class="block w-full text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+              ＋ Thêm voice cho câu đúng
+              <input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm" multiple onchange="addEncouragementAudioFiles(event, 'correct')" class="hidden">
+            </label>
+            <div id="encourage-audio-list-correct" class="space-y-2"><p class="text-slate-500 text-center py-2">Chưa có file âm thanh nào.</p></div>
+            <button type="button" onclick="testEncourageVoice('correct')" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 font-bold text-xs">▶ Nghe thử voice đúng</button>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-2">
+            <div class="font-bold text-rose-800">✕ Thư viện khi trả lời sai</div>
+            <label class="block w-full text-center px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">
+              ＋ Thêm voice cho câu sai
+              <input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm" multiple onchange="addEncouragementAudioFiles(event, 'wrong')" class="hidden">
+            </label>
+            <div id="encourage-audio-list-wrong" class="space-y-2"><p class="text-slate-500 text-center py-2">Chưa có file âm thanh nào.</p></div>
+            <button type="button" onclick="testEncourageVoice('wrong')" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 font-bold text-xs">▶ Nghe thử voice sai</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500">Các file được lưu trong bộ nhớ trình duyệt (IndexedDB), không cần tải lên máy chủ. File cũ được xếp vào thư viện chung.</p>
       </div>
-      <div>
-        <label class="block font-bold text-slate-700 mb-1">Tốc độ đọc (<span id="lbl-voice-rate">1.05</span>x)</label>
-        <input type="range" id="cfg-voice-rate" min="0.8" max="1.4" step="0.05" value="1.05" oninput="syncEncourageSettings()" class="w-full accent-pink-600">
+
+      <div class="flex gap-2">
+        <button type="button" onclick="testEncourageVoice()" class="flex-1 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs">▶ Phát thử ngẫu nhiên</button>
+        <button type="button" onclick="clearEncouragementAudio()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs">Xóa tất cả</button>
       </div>
-      <button type="button" onclick="testEncourageVoice()" class="w-full py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 font-bold text-xs">
-        🔊 Nghe thử giọng khích lệ ngay
-      </button>
+      <p id="encourage-audio-status" class="text-[11px] text-slate-500" aria-live="polite"></p>
     </div>
     <div class="flex justify-end pt-2 border-t border-slate-100">
       <button onclick="closeEncourageModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">Xong</button>
     </div>
   </div>
 </div>
-
 
 <!-- MODAL 7: NHẬT KÝ CẬP NHẬT (DEVNOTES CHỈ ĐỌC) -->
 <div id="devnotes-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
@@ -3173,17 +3265,223 @@ let appStorage = {
   exams: {}
 };
 
-// Giọng nói khích lệ tự động
+// Âm thanh khích lệ do người dùng tải lên
 let voiceEnabled = true;
 let consecutiveCorrect = 0;
 let totalCorrectSession = 0;
-const ENCOURAGEMENT_PHRASES = [
-  "Tuyệt vời! Bạn làm đúng liên tiếp rồi, tiếp tục phát huy nhé!",
-  "Quá đỉnh! Kiến thức Hóa 12 của bạn rất chắc chắn!",
-  "Chính xác! Cứ đà này điểm 9, điểm 10 cuối kì nằm trong tầm tay!",
-  "Xuất sắc! Bạn xử lý câu hỏi này cực kỳ mượt mà!",
-  "Rất tốt! Cố gắng thêm chút nữa để chinh phục trọn bộ đề nhé!"
-];
+let encourageStep = 3;
+let encouragementMode = 'general';
+let encourageRate = 1; // Giữ biến tương thích với cấu trúc cài đặt cũ.
+let answeredSinceEncouragement = 0;
+let encouragementAudioPlayer = null;
+let encouragementAudioUrls = new Map();
+
+const ENCOURAGE_DB_NAME = 'hoa12_encouragement_audio_db';
+const ENCOURAGE_STORE_NAME = 'audioFiles';
+
+function openEncouragementDB() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('Trình duyệt không hỗ trợ IndexedDB.'));
+      return;
+    }
+    const request = indexedDB.open(ENCOURAGE_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(ENCOURAGE_STORE_NAME)) {
+        db.createObjectStore(ENCOURAGE_STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Không thể mở kho âm thanh.'));
+  });
+}
+
+async function getEncouragementAudioFiles() {
+  const db = await openEncouragementDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ENCOURAGE_STORE_NAME, 'readonly');
+    const request = tx.objectStore(ENCOURAGE_STORE_NAME).getAll();
+    request.onsuccess = () => { db.close(); resolve(request.result || []); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+
+async function saveEncouragementAudioFile(fileRecord) {
+  const db = await openEncouragementDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ENCOURAGE_STORE_NAME, 'readwrite');
+    tx.objectStore(ENCOURAGE_STORE_NAME).put(fileRecord);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function deleteEncouragementAudioFile(id) {
+  const db = await openEncouragementDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ENCOURAGE_STORE_NAME, 'readwrite');
+    tx.objectStore(ENCOURAGE_STORE_NAME).delete(id);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function addEncouragementAudioFiles(event, category = 'general') {
+  const input = event.target;
+  const files = Array.from(input.files || []).filter(file => file.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|webm)$/i.test(file.name));
+  const status = document.getElementById('encourage-audio-status');
+  if (!files.length) {
+    if (status) status.textContent = 'Không tìm thấy file âm thanh hợp lệ.';
+    input.value = '';
+    return;
+  }
+
+  try {
+    for (const file of files) {
+      await saveEncouragementAudioFile({
+        id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`),
+        name: file.name,
+        category,
+        type: file.type || 'audio/mpeg',
+        size: file.size,
+        blob: file,
+        addedAt: Date.now()
+      });
+    }
+    if (status) status.textContent = `Đã thêm ${files.length} file âm thanh.`;
+    await renderEncouragementAudioList();
+  } catch (error) {
+    console.error('Không thể lưu âm thanh khích lệ:', error);
+    if (status) status.textContent = 'Không thể lưu file. Bộ nhớ trình duyệt có thể đã đầy hoặc không được hỗ trợ.';
+  }
+  input.value = '';
+}
+
+async function renderEncouragementAudioList() {
+  const categories = ['general', 'correct', 'wrong'];
+  try {
+    const files = await getEncouragementAudioFiles();
+    encouragementAudioUrls.forEach(url => URL.revokeObjectURL(url));
+    encouragementAudioUrls.clear();
+    categories.forEach(category => {
+      const container = document.getElementById(`encourage-audio-list-${category}`);
+      if (!container) return;
+      const categoryFiles = files.filter(file => (file.category || 'general') === category);
+      container.innerHTML = '';
+      if (!categoryFiles.length) {
+        container.innerHTML = '<p class="text-slate-500 text-center py-2">Chưa có file âm thanh nào.</p>';
+        return;
+      }
+      categoryFiles.forEach((file, index) => {
+        const url = URL.createObjectURL(file.blob);
+        encouragementAudioUrls.set(file.id, url);
+        const item = document.createElement('div');
+        item.className = 'flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200';
+        const info = document.createElement('div'); info.className = 'min-w-0 flex-1';
+        const name = document.createElement('div'); name.className = 'font-semibold text-slate-800 truncate'; name.textContent = `${index + 1}. ${file.name}`;
+        const size = document.createElement('div'); size.className = 'text-[10px] text-slate-500'; size.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+        info.append(name, size);
+        const play = document.createElement('button'); play.type = 'button'; play.className = 'px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold'; play.textContent = '▶'; play.title = 'Nghe file này'; play.onclick = () => playEncouragementAudio(file.id);
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold'; remove.textContent = '✕'; remove.title = 'Xóa file này'; remove.onclick = () => removeEncouragementAudio(file.id);
+        item.append(info, play, remove); container.appendChild(item);
+      });
+    });
+  } catch (error) {
+    console.error(error);
+    ['general', 'correct', 'wrong'].forEach(category => {
+      const container = document.getElementById(`encourage-audio-list-${category}`);
+      if (container) container.innerHTML = '<p class="text-rose-600 py-2">Không thể đọc thư viện âm thanh trên trình duyệt này.</p>';
+    });
+  }
+}
+
+async function removeEncouragementAudio(id) {
+  try {
+    await deleteEncouragementAudioFile(id);
+    if (encouragementAudioPlayer) {
+      const current = encouragementAudioPlayer.dataset.audioId;
+      if (current === id) {
+        encouragementAudioPlayer.pause();
+        encouragementAudioPlayer = null;
+      }
+    }
+    await renderEncouragementAudioList();
+  } catch (error) {
+    console.error(error);
+    const status = document.getElementById('encourage-audio-status');
+    if (status) status.textContent = 'Không thể xóa file âm thanh.';
+  }
+}
+
+async function clearEncouragementAudio() {
+  if (!confirm('Bạn có chắc muốn xóa toàn bộ file âm thanh khích lệ đã lưu trên trình duyệt này?')) return;
+  try {
+    const db = await openEncouragementDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(ENCOURAGE_STORE_NAME, 'readwrite');
+      tx.objectStore(ENCOURAGE_STORE_NAME).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    if (encouragementAudioPlayer) {
+      encouragementAudioPlayer.pause();
+      encouragementAudioPlayer = null;
+    }
+    await renderEncouragementAudioList();
+    const status = document.getElementById('encourage-audio-status');
+    if (status) status.textContent = 'Đã xóa toàn bộ file âm thanh.';
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function playEncouragementAudio(preferredId = null, category = 'general') {
+  try {
+    const allFiles = await getEncouragementAudioFiles();
+    let files = allFiles.filter(file => (file.category || 'general') === category);
+    // Nếu thư viện phân loại chưa có file, dùng thư viện chung để không mất âm thanh khích lệ.
+    if (!files.length && category !== 'general') files = allFiles.filter(file => (file.category || 'general') === 'general');
+    if (!files.length) {
+      const status = document.getElementById('encourage-audio-status');
+      if (status) status.textContent = 'Bạn cần tải lên ít nhất một file âm thanh trước khi sử dụng.';
+      return false;
+    }
+
+    let candidates = files;
+    if (preferredId) candidates = files.filter(file => file.id === preferredId);
+    else if (files.length > 1 && window._lastEncouragementAudioId) {
+      const alternatives = files.filter(file => file.id !== window._lastEncouragementAudioId);
+      if (alternatives.length) candidates = alternatives;
+    }
+
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    if (encouragementAudioPlayer) {
+      encouragementAudioPlayer.pause();
+      encouragementAudioPlayer.currentTime = 0;
+    }
+
+    let url = encouragementAudioUrls.get(chosen.id);
+    if (!url) {
+      url = URL.createObjectURL(chosen.blob);
+      encouragementAudioUrls.set(chosen.id, url);
+    }
+
+    const player = new Audio(url);
+    player.dataset.audioId = chosen.id;
+    player.volume = 1;
+    encouragementAudioPlayer = player;
+    window._lastEncouragementAudioId = chosen.id;
+    await player.play();
+    return true;
+  } catch (error) {
+    console.error('Không thể phát âm thanh khích lệ:', error);
+    const status = document.getElementById('encourage-audio-status');
+    if (status) status.textContent = 'Không thể phát file này. Hãy kiểm tra định dạng âm thanh hoặc thử file khác.';
+    return false;
+  }
+}
 
 function toggleVoiceEncouragement() {
   voiceEnabled = !voiceEnabled;
@@ -3197,25 +3495,52 @@ function toggleVoiceEncouragement() {
       : 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold transition flex items-center gap-1';
   }
   if (btnMob) btnMob.textContent = voiceEnabled ? '🔊' : '🔇';
+  const headerLabel = document.getElementById('lbl-voice-header');
+  if (headerLabel) headerLabel.textContent = voiceEnabled ? 'Khích lệ: BẬT' : 'Khích lệ: TẮT';
+  const checkbox = document.getElementById('chk-encourage-enabled');
+  if (checkbox) checkbox.checked = voiceEnabled;
+  saveEncouragementSettings();
 }
 
 function triggerEncouragement(isCorrect) {
+  // Mỗi lần câu hỏi được chấm/hoàn tất đều được tính, kể cả trả lời sai.
+  answeredSinceEncouragement++;
   if (isCorrect) {
     consecutiveCorrect++;
     totalCorrectSession++;
-    if (consecutiveCorrect === 3 || [5, 10, 15, 20, 25].includes(totalCorrectSession)) {
-      const msg = ENCOURAGEMENT_PHRASES[Math.floor(Math.random() * ENCOURAGEMENT_PHRASES.length)];
-      showEncouragementToast(`🎉 ${msg} (${totalCorrectSession} câu đúng)`);
-      if (voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(msg);
-        utter.lang = 'vi-VN';
-        utter.rate = 1.05;
-        window.speechSynthesis.speak(utter);
-      }
-    }
   } else {
     consecutiveCorrect = 0;
+  }
+
+  if (voiceEnabled && answeredSinceEncouragement >= encourageStep) {
+    answeredSinceEncouragement = 0;
+    const mode = document.getElementById('cfg-encourage-mode')?.value || encouragementMode;
+    const category = mode === 'split' ? (isCorrect ? 'correct' : 'wrong') : 'general';
+    showEncouragementToast(isCorrect ? '🎉 Bạn vừa hoàn thành một chặng luyện tập!' : '💪 Tiếp tục cố gắng ở chặng tiếp theo nhé!');
+    playEncouragementAudio(null, category);
+  }
+}
+
+function saveEncouragementSettings() {
+  try {
+    localStorage.setItem('hoa12_encouragement_settings', JSON.stringify({
+      enabled: voiceEnabled,
+      step: encourageStep,
+      mode: encouragementMode
+    }));
+  } catch (error) {
+    console.warn('Không thể lưu cài đặt âm thanh khích lệ:', error);
+  }
+}
+
+function loadEncouragementSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('hoa12_encouragement_settings') || '{}');
+    if (typeof saved.enabled === 'boolean') voiceEnabled = saved.enabled;
+    if (Number.isFinite(Number(saved.step)) && Number(saved.step) >= 1) encourageStep = Math.min(500, Number(saved.step));
+    if (saved.mode === 'split' || saved.mode === 'general') encouragementMode = saved.mode;
+  } catch (error) {
+    console.warn('Không thể đọc cài đặt âm thanh khích lệ:', error);
   }
 }
 
@@ -3259,6 +3584,8 @@ function closeDonateModal() {
 let uiConfig = {
   theme: 'light',
   bgUrl: '',
+  bgType: 'image',
+  bgBlob: null,
   bgSize: 'cover',
   bgBlur: 0,
   boxOpacity: 92,
@@ -3282,7 +3609,7 @@ function openSettingsModal() {
     if ([...selector.options].some(o => o.value === prevVal)) selector.value = prevVal;
     if (typeof loadSelectedBoxForm === 'function') loadSelectedBoxForm();
   }
-  document.getElementById('cfg-bg-url').value = uiConfig.bgUrl || '';
+  document.getElementById('cfg-bg-url').value = (uiConfig.bgUrl === '__IDB__' || uiConfig.bgObjectUrl) ? '(Tệp đã tải từ máy)' : (uiConfig.bgUrl || '');
   document.getElementById('cfg-bg-size').value = uiConfig.bgSize || 'cover';
   document.getElementById('cfg-bg-blur').value = uiConfig.bgBlur || 0;
   document.getElementById('cfg-box-opacity').value = uiConfig.boxOpacity || 92;
@@ -3336,7 +3663,7 @@ function updateUIConfig() {
   try { localStorage.setItem(UI_CONFIG_KEY, JSON.stringify(uiConfig)); } catch (err) {}
 }
 function resetUIConfig() {
-  uiConfig = { theme: 'light', bgUrl: '', bgSize: 'cover', bgBlur: 0, boxOpacity: 92, boxBorder: 1, font: "'Inter', sans-serif", fontScale: 1 };
+  uiConfig = { theme: 'light', bgUrl: '', bgType: 'image', bgBlob: null, bgObjectUrl: '', bgSize: 'cover', bgBlur: 0, boxOpacity: 92, boxBorder: 1, font: "'Inter', sans-serif", fontScale: 1 };
   localStorage.removeItem(UI_CONFIG_KEY);
   openSettingsModal();
   applyUIConfigToDOM();
@@ -3362,10 +3689,25 @@ function applyUIConfigToDOM() {
     root.style.setProperty('--bg-color', '#f8fafc');
     root.style.setProperty('--box-bg', `rgba(255, 255, 255, ${alpha})`);
     root.style.setProperty('--box-border-color', 'rgba(203, 213, 225, 0.85)');
-    root.style.setProperty('--bg-overlay', uiConfig.bgUrl ? 'rgba(248, 250, 252, 0.65)' : 'transparent');
+    root.style.setProperty('--bg-overlay', uiConfig.bgUrl ? 'rgba(248, 250, 252, 0.18)' : 'transparent');
   }
 
-  root.style.setProperty('--bg-image', uiConfig.bgUrl ? `url("${uiConfig.bgUrl}")` : 'none');
+  const videoLayer = document.getElementById('custom-bg-video');
+  const bgLayer = document.getElementById('custom-bg-layer');
+  const mediaUrl = uiConfig.bgObjectUrl || (uiConfig.bgUrl && uiConfig.bgUrl !== '__IDB__' ? uiConfig.bgUrl : '');
+  if (uiConfig.bgType === 'video' && mediaUrl) {
+    root.style.setProperty('--bg-image', 'none');
+    if (bgLayer) bgLayer.style.display = 'none';
+    if (videoLayer) {
+      if (videoLayer.getAttribute('src') !== mediaUrl) videoLayer.src = mediaUrl;
+      videoLayer.style.display = 'block';
+      videoLayer.play().catch(() => {});
+    }
+  } else {
+    if (videoLayer) { videoLayer.pause(); videoLayer.removeAttribute('src'); videoLayer.load(); videoLayer.style.display = 'none'; }
+    if (bgLayer) bgLayer.style.display = 'block';
+    root.style.setProperty('--bg-image', mediaUrl ? `url("${mediaUrl}")` : 'none');
+  }
   root.style.setProperty('--bg-size', uiConfig.bgSize);
   root.style.setProperty('--bg-blur', `${uiConfig.bgBlur}px`);
   root.style.setProperty('--box-border-width', `${uiConfig.boxBorder}px`);
@@ -3992,6 +4334,26 @@ function showModal(title, message, buttons) {
 function submitFullExam(auto = false) {
   if (isExamSubmitted) return;
   const finalize = () => {
+    // Ở chế độ thi thử, chỉ ghi nhận các câu đã có câu trả lời khi người dùng nộp bài.
+    // Chế độ kiểm tra ngay đã được ghi nhận tại thời điểm chấm từng câu.
+    if (examMode === 'test') {
+      currentExamData.part1.forEach((q, idx) => {
+        if (userAnswers.p1[idx] !== undefined && userAnswers.p1[idx] !== null) triggerEncouragement(userAnswers.p1[idx] === q.ans);
+      });
+      currentExamData.part2.forEach((q, idx) => {
+        if (userAnswers.p2[idx] && Object.keys(userAnswers.p2[idx]).length === q.items.length) {
+          const allRight = q.items.every((it, itemIdx) => userAnswers.p2[idx][itemIdx] === it.ans);
+          triggerEncouragement(allRight);
+        }
+      });
+      currentExamData.part3.forEach((q, idx) => {
+        if (String(userAnswers.p3[idx] || '').trim() !== '') {
+          const userValue = normalizeAnswer(userAnswers.p3[idx]);
+          const correctValue = normalizeAnswer(q.ans);
+          triggerEncouragement(userValue !== '' && userValue === correctValue);
+        }
+      });
+    }
     isExamSubmitted = true;
     stopTimer();
     const res = calculateScore();
@@ -4248,8 +4610,7 @@ window.addEventListener('beforeunload', () => saveStorageToDisk());
 // 7. BỔ SUNG: PHÒNG THI ĐỘC LẬP, DANH MỤC MOBILE, GIỌNG KHEN & DEVNOTES
 // ============================================================================
 let mockSelectedMinutes = 45;
-let encourageStep = 3;
-let encourageRate = 1.05;
+loadEncouragementSettings();
 
 function toggleMobileTopicPopover() {
   const pop = document.getElementById('mobile-topic-popover');
@@ -4345,9 +4706,20 @@ function exitStandaloneExamRoom() {
 
 // Cài đặt giọng khích lệ
 function openEncourageModal() {
+  loadEncouragementSettings();
+  const enabledInput = document.getElementById('chk-encourage-enabled');
+  const stepInput = document.getElementById('cfg-encourage-step');
+  if (enabledInput) enabledInput.checked = voiceEnabled;
+  if (stepInput) stepInput.value = encourageStep;
+  const modeInput = document.getElementById('cfg-encourage-mode');
+  if (modeInput) modeInput.value = encouragementMode;
+  updateEncouragementLibraryVisibility();
+  const lbl = document.getElementById('lbl-voice-header');
+  if (lbl) lbl.textContent = voiceEnabled ? 'Khích lệ: BẬT' : 'Khích lệ: TẮT';
   const m = document.getElementById('encourage-modal');
   m.classList.remove('hidden');
   m.classList.add('flex');
+  renderEncouragementAudioList();
 }
 function closeEncourageModal() {
   const m = document.getElementById('encourage-modal');
@@ -4355,23 +4727,29 @@ function closeEncourageModal() {
   m.classList.remove('flex');
 }
 function syncEncourageSettings() {
-  voiceEnabled = document.getElementById('chk-encourage-enabled').checked;
-  encourageStep = Number(document.getElementById('cfg-encourage-step').value) || 3;
-  encourageRate = Number(document.getElementById('cfg-voice-rate').value) || 1.05;
-  document.getElementById('lbl-voice-rate').textContent = encourageRate.toFixed(2);
+  const enabledInput = document.getElementById('chk-encourage-enabled');
+  const stepInput = document.getElementById('cfg-encourage-step');
+  voiceEnabled = !!enabledInput.checked;
+  encourageStep = Math.max(1, Math.min(500, Number(stepInput.value) || 3));
+  stepInput.value = encourageStep;
+  const modeInput = document.getElementById('cfg-encourage-mode');
+  encouragementMode = modeInput?.value === 'split' ? 'split' : 'general';
+  updateEncouragementLibraryVisibility();
   const lbl = document.getElementById('lbl-voice-header');
   if (lbl) lbl.textContent = voiceEnabled ? 'Khích lệ: BẬT' : 'Khích lệ: TẮT';
+  saveEncouragementSettings();
 }
-function testEncourageVoice() {
-  const msg = ENCOURAGEMENT_PHRASES[Math.floor(Math.random() * ENCOURAGEMENT_PHRASES.length)];
-  showEncouragementToast(`🎉 ${msg}`);
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(msg);
-    utter.lang = 'vi-VN';
-    utter.rate = encourageRate;
-    window.speechSynthesis.speak(utter);
-  }
+function updateEncouragementLibraryVisibility() {
+  const mode = document.getElementById('cfg-encourage-mode')?.value || encouragementMode;
+  const general = document.getElementById('encourage-general-library');
+  const split = document.getElementById('encourage-split-libraries');
+  if (general) general.classList.toggle('hidden', mode === 'split');
+  if (split) split.classList.toggle('hidden', mode !== 'split');
+}
+function testEncourageVoice(category = null) {
+  const mode = document.getElementById('cfg-encourage-mode')?.value || encouragementMode;
+  const chosenCategory = category || (mode === 'split' ? 'correct' : 'general');
+  playEncouragementAudio(null, chosenCategory);
 }
 
 // Nhật ký cập nhật (Chỉ đọc)
@@ -4431,6 +4809,10 @@ async function restoreLargeUIAssetsFromIDB() {
     req1.onsuccess = () => {
       if (req1.result && req1.result.value) {
         uiConfig = { ...uiConfig, ...req1.result.value };
+        if (uiConfig.bgBlob instanceof Blob) {
+          if (uiConfig.bgObjectUrl) URL.revokeObjectURL(uiConfig.bgObjectUrl);
+          uiConfig.bgObjectUrl = URL.createObjectURL(uiConfig.bgBlob);
+        }
         applyUIConfigToDOM();
       }
     };
@@ -4496,13 +4878,10 @@ function persistAllBoxStylesToStorage() {
 }
 
 function persistGlobalUIConfigToStorage() {
-  try {
-    localStorage.setItem(UI_CONFIG_KEY, JSON.stringify(uiConfig));
-  } catch (e) {
-    const lightUI = { ...uiConfig };
-    if (lightUI.bgUrl && lightUI.bgUrl.startsWith('data:')) lightUI.bgUrl = '__IDB__';
-    try { localStorage.setItem(UI_CONFIG_KEY, JSON.stringify(lightUI)); } catch (err) {}
-  }
+  const lightUI = { ...uiConfig, bgBlob: null, bgObjectUrl: '' };
+  if (uiConfig.bgBlob || (lightUI.bgUrl && lightUI.bgUrl.startsWith('data:'))) lightUI.bgUrl = '__IDB__';
+  try { localStorage.setItem(UI_CONFIG_KEY, JSON.stringify(lightUI)); } catch (e) {}
+  // Bản đầy đủ (bao gồm Blob video/GIF) được lưu trong IndexedDB.
   saveLargeUIAssetsToIDB();
   flashUISaveStatus('✓ Đã lưu giao diện');
 }
@@ -4511,17 +4890,36 @@ function persistGlobalUIConfigToStorage() {
 uploadCustomBg = async function(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  const dataUrl = await compressImageFileToDataURL(file, 1600, 0.85);
-  uiConfig.bgUrl = dataUrl;
+  const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|ogv)$/i.test(file.name);
+  const isAnimated = /\.(gif|apng|webp)$/i.test(file.name) || ['image/gif','image/apng','image/webp'].includes(file.type);
+  if (isVideo || isAnimated) {
+    // Giữ nguyên Blob gốc để không làm mất chuyển động của GIF/WebP hoặc video.
+    uiConfig.bgBlob = file;
+    uiConfig.bgType = isVideo ? 'video' : 'animated-image';
+    if (uiConfig.bgObjectUrl) URL.revokeObjectURL(uiConfig.bgObjectUrl);
+    uiConfig.bgObjectUrl = URL.createObjectURL(file);
+    uiConfig.bgUrl = '__IDB__';
+  } else {
+    uiConfig.bgBlob = null;
+    uiConfig.bgType = 'image';
+    uiConfig.bgObjectUrl = '';
+    uiConfig.bgUrl = await compressImageFileToDataURL(file, 1600, 0.85);
+  }
   const inp = document.getElementById('cfg-bg-url');
-  if (inp) inp.value = '(Ảnh tải từ máy)';
+  if (inp) inp.value = '(Tệp đã tải từ máy)';
   applyUIConfigToDOM();
   persistGlobalUIConfigToStorage();
+  e.target.value = '';
 };
 
 updateUIConfig = function() {
   const urlVal = document.getElementById('cfg-bg-url').value.trim();
-  if (urlVal !== '(Ảnh tải từ máy)') uiConfig.bgUrl = urlVal;
+  if (urlVal !== '(Ảnh tải từ máy)' && urlVal !== '(Tệp đã tải từ máy)') {
+    uiConfig.bgUrl = urlVal;
+    uiConfig.bgBlob = null;
+    uiConfig.bgObjectUrl = '';
+    uiConfig.bgType = /\.(mp4|webm|ogv)(?:[?#].*)?$/i.test(urlVal) ? 'video' : 'image';
+  }
   uiConfig.bgSize = document.getElementById('cfg-bg-size').value;
   uiConfig.bgBlur = Number(document.getElementById('cfg-bg-blur').value);
   uiConfig.boxOpacity = Number(document.getElementById('cfg-box-opacity').value);
@@ -4540,7 +4938,7 @@ applyThemePreset = function(theme) {
 };
 
 resetUIConfig = function() {
-  uiConfig = { theme: 'light', bgUrl: '', bgSize: 'cover', bgBlur: 0, boxOpacity: 92, boxBorder: 1, font: "'Inter', sans-serif", fontScale: 1 };
+  uiConfig = { theme: 'light', bgUrl: '', bgType: 'image', bgBlob: null, bgObjectUrl: '', bgSize: 'cover', bgBlur: 0, boxOpacity: 92, boxBorder: 1, font: "'Inter', sans-serif", fontScale: 1 };
   savedBoxStyles = {};
   localStorage.removeItem(UI_CONFIG_KEY);
   localStorage.removeItem(HOA12_BOX_STYLES_KEY);
@@ -4576,6 +4974,7 @@ function applyBoxStyleToElement(boxId, st) {
       el.style.removeProperty('--box-bg-pos-y');
       el.style.removeProperty('--box-inner-bg');
       el.style.removeProperty('--box-inner-border');
+      el.style.removeProperty('--box-custom-border');
       el.style.color = '';
       el.style.borderRadius = '';
       if (overlay) {
@@ -4601,6 +5000,7 @@ function applyBoxStyleToElement(boxId, st) {
 
   el.style.setProperty('--box-inner-bg', hexToRgba(color, innerPct / 100));
   el.style.setProperty('--box-inner-border', `rgba(148, 163, 184, ${Math.max(0.25, innerPct / 100)})`);
+  el.style.setProperty('--box-custom-border', st.borderColor || '#94a3b8');
 
   if (overlay) {
     overlay.style.backgroundColor = hexToRgba(color, opacityPct / 100);
@@ -4609,6 +5009,7 @@ function applyBoxStyleToElement(boxId, st) {
   }
 
   if (st.textColor) el.style.color = st.textColor;
+  if (st.borderColor) el.style.borderColor = st.borderColor;
   if (st.borderRadius !== undefined) el.style.borderRadius = `${st.borderRadius}px`;
 }
 
@@ -4639,7 +5040,7 @@ function loadSelectedBoxForm() {
   const st = savedBoxStyles[boxId] || {
     bgImage: '', bgFit: 'cover', bgZoom: 100, bgPosX: 50, bgPosY: 50,
     overlayColor: '#ffffff', overlayOpacity: 90, innerOpacity: 85,
-    backdropBlur: 8, textColor: '#0f172a', borderRadius: 16
+    backdropBlur: 8, textColor: '#0f172a', borderColor: '#94a3b8', borderRadius: 16
   };
   const urlInp = document.getElementById('box-bg-url');
   urlInp.value = st.bgImage && !st.bgImage.startsWith('data:') && st.bgImage !== '__IDB__' ? st.bgImage : '';
@@ -4653,6 +5054,7 @@ function loadSelectedBoxForm() {
   document.getElementById('box-inner-opacity').value = st.innerOpacity ?? 85;
   document.getElementById('box-backdrop-blur').value = st.backdropBlur ?? 8;
   document.getElementById('box-text-color').value = st.textColor || '#0f172a';
+  document.getElementById('box-border-color-picker').value = st.borderColor || '#94a3b8';
   document.getElementById('box-border-radius').value = st.borderRadius ?? 16;
 
   document.getElementById('lbl-box-opacity').textContent = `${document.getElementById('box-overlay-opacity').value}%`;
@@ -4675,6 +5077,7 @@ function readBoxFormValues() {
     innerOpacity: Number(document.getElementById('box-inner-opacity').value),
     backdropBlur: Number(document.getElementById('box-backdrop-blur').value),
     textColor: document.getElementById('box-text-color').value,
+    borderColor: document.getElementById('box-border-color-picker').value,
     borderRadius: Number(document.getElementById('box-border-radius').value)
   };
 }
@@ -4742,6 +5145,7 @@ function applyTransparencyToAllBoxes() {
       innerOpacity: vals.innerOpacity,
       backdropBlur: vals.backdropBlur,
       textColor: vals.textColor,
+      borderColor: vals.borderColor,
       borderRadius: vals.borderRadius
     };
   });
