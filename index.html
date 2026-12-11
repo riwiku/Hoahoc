@@ -914,42 +914,66 @@ body.exam-room-active #exam-room-topbar {
   </div>
 </div>
 
-<!-- MODAL 7: NHẬT KÝ CẬP NHẬT (DEVNOTES CHỈ ĐỌC) -->
+<!-- MODAL 7: THÔNG BÁO, GIỚI THIỆU TÍNH NĂNG & NHẬT KÝ CẬP NHẬT (DEVNOTES CHỈ ĐỌC) -->
 <div id="devnotes-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] flex flex-col">
+  <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 max-h-[88vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-      <div>
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">🗒️ Nhật Ký Cập Nhật Ứng Dụng</h3>
-        <p class="text-xs text-slate-500">Ôn Tập Hóa Học 12 • THPT Trần Văn Ơn</p>
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-lg shrink-0">📢</div>
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Thông Báo & Hướng Dẫn Tính Năng</h3>
+          <p class="text-xs text-slate-500">Ôn Tập Hóa Học 12 – Cuối Kì 1 • THPT Trần Văn Ơn</p>
+        </div>
       </div>
-      <button onclick="closeDevNotesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      <button onclick="closeDevNotesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold">✕</button>
     </div>
     <div class="overflow-y-auto space-y-3 text-xs sm:text-sm pr-1">
-      <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
+      <!-- 1. Khều Donate gọn & nổi bật ngay đầu -->
+      <div class="p-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-600 to-amber-500 text-white shadow-md border border-amber-200 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>☕</span>
+            <span>Web Free 100% – Mời tác giả 1 ly cà phê nhé!</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-white/95 mt-0.5 leading-snug">
+            Nếu bộ đề giúp ích cho kỳ thi, tiếp sức cho mình duy trì &amp; làm thêm môn mới nha 💖
+          </p>
+        </div>
+        <button onclick="closeDevNotesModal(); openDonateModal();" class="px-3 py-2 rounded-xl bg-white text-rose-600 hover:bg-amber-50 font-extrabold text-xs shadow-sm transition shrink-0 cursor-pointer">
+          ❤️ Donate
+        </button>
+      </div>
+
+      <!-- 2. Giới thiệu tính năng hiện có & công dụng -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="font-extrabold text-blue-900">Phiên bản 2.2 (Mới nhất)</span>
-          <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">HIỆN TẠI</span>
+          <span class="font-extrabold text-emerald-900">✨ Các tính năng hiện có &amp; Công dụng</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">MIỄN PHÍ 100%</span>
+        </div>
+        <ul class="list-disc pl-4 text-slate-700 space-y-1.5 leading-relaxed">
+          <li><strong>📚 Hệ thống 5 Chuyên đề Lý thuyết trọng tâm:</strong> Tổng hợp kiến thức Hóa học 12 (Ester – Lipid, Carbohydrate, Amine – Amino acid – Protein, Polymer, Pin điện &amp; Thế điện cực) kèm thanh tìm kiếm nhanh công thức, tính chất và phản ứng.</li>
+          <li><strong>📝 Luyện 10 Mã đề chuẩn (1201 – 1210) &amp; Đề ngẫu nhiên:</strong> Đầy đủ 3 dạng thức mới (Trắc nghiệm nhiều lựa chọn, Đúng/Sai, Trả lời ngắn) với chế độ <em>Kiểm tra ngay</em> có giải thích chi tiết từng câu hoặc <em>Thi thử 45 phút</em> tính điểm thang 10.</li>
+          <li><strong>🎯 Phòng Thi Thử Độc Lập:</strong> Không gian làm bài tập trung toàn màn hình, tùy chọn thời gian (15p / 30p / 45p / Không giới hạn), tự động khóa bài và chấm điểm khi nộp hoặc hết giờ.</li>
+          <li><strong>📊 Tự động lưu Tiến trình &amp; Sao lưu dữ liệu:</strong> Lưu toàn bộ đáp án, điểm số, trạng thái làm bài ngay trên trình duyệt; hỗ trợ xuất/nhập file sao lưu <code>.json</code> để chuyển đổi giữa các thiết bị.</li>
+          <li><strong>🎵 Trình phát nhạc nền học tập:</strong> Hỗ trợ dán link video/playlist YouTube hoặc tải file MP3 từ máy (lưu offline trên trình duyệt) để vừa học vừa nghe nhạc thư giãn.</li>
+          <li><strong>🎙️ Giọng nói khích lệ thông minh:</strong> Tự động phát lời khen/động viên ngẫu nhiên theo tiến độ làm bài và điểm số (có thể bật/tắt hoặc tùy chỉnh chi tiết).</li>
+          <li><strong>🎨 Tùy chỉnh Giao diện toàn diện:</strong> Thay đổi chủ đề Sáng/Vàng dịu/Tối, cài hình nền ảnh tĩnh/GIF/video động, chỉnh độ trong suốt, phông chữ và tùy biến độc lập từng khung nội dung (bấm biểu tượng 🎨 ở góc mỗi khung).</li>
+        </ul>
+      </div>
+
+      <!-- 3. Nhật ký cập nhật -->
+      <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-blue-900">🗒️ Nhật ký cập nhật – Phiên bản 2.3</span>
+          <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">MỚI NHẤT</span>
         </div>
         <ul class="list-disc pl-4 text-slate-700 space-y-1">
-          <li>Bổ sung thanh công cụ đầy đủ trên cả Mobile & Desktop (Thi thử, Tiến trình, Giọng khen, Nhật ký, Giao diện, Ủng hộ).</li>
-          <li>Thêm Phòng thi thử độc lập tùy chọn thời gian (15p / 30p / 45p / Không giới hạn).</li>
-          <li>Thêm nút Danh mục chuyên đề thu gọn nổi ở góc màn hình điện thoại.</li>
-          <li>Tích hợp bảng tùy chỉnh chi tiết giọng nói khích lệ và lưu tự động tiến trình làm bài.</li>
-        </ul>
-      </div>
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-        <div class="font-bold text-slate-800">Phiên bản 2.0</div>
-        <ul class="list-disc pl-4 text-slate-600 space-y-1">
-          <li>Mở miễn phí toàn bộ 5 chuyên đề lý thuyết và 10 mã đề chuẩn (1201–1210).</li>
-          <li>Hỗ trợ lưu nhạc MP3 offline qua IndexedDB và nhúng playlist YouTube.</li>
+          <li>Tự động hiển thị bảng Thông báo &amp; Giới thiệu tính năng mỗi khi truy cập trang web (có thể xem lại bất cứ lúc nào qua nút <strong>🗒️ Nhật ký</strong> trên thanh tiêu đề).</li>
+          <li>Bổ sung thanh công cụ đầy đủ trên cả Mobile &amp; Desktop, Phòng thi thử độc lập và nút Danh mục chuyên đề nổi trên điện thoại.</li>
+          <li>Tích hợp lưu trữ bền vững giao diện từng khung và nhạc MP3 offline qua IndexedDB.</li>
         </ul>
       </div>
     </div>
-    <div class="flex justify-end pt-2 border-t border-slate-100">
-      <button onclick="closeDevNotesModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">Đóng</button>
-    </div>
-  </div>
-</div>
 
 <script>
 
@@ -4598,10 +4622,8 @@ window.addEventListener('DOMContentLoaded', () => {
   updateProgressUI();
   if (typeof applyAllSavedBoxStyles === 'function') applyAllSavedBoxStyles();
 
-  // Tự mở modal ủng hộ QR 1 lần mỗi phiên truy cập
-  if (!sessionStorage.getItem('hoa12_donate_shown')) {
-    setTimeout(openDonateModal, 600);
-  }
+  // Luôn hiển thị bảng Thông báo & Giới thiệu tính năng mỗi khi vào trang web
+  setTimeout(openDevNotesModal, 350);
 });
 
 window.addEventListener('beforeunload', () => saveStorageToDisk());
